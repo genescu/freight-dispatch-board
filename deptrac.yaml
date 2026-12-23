@@ -1,0 +1,41 @@
+# Architecture rules: the domain knows nothing else; the application knows only the domain (and PSR clocks);
+# frameworks live in the infrastructure. `vendor/bin/deptrac analyse` fails the build on any other dependency.
+deptrac:
+    paths:
+        - ./src
+    layers:
+        - name: Domain
+          collectors:
+              - type: classLike
+                value: ^App\\Dispatch\\Domain\\.*
+        - name: Application
+          collectors:
+              - type: classLike
+                value: ^App\\Dispatch\\Application\\.*
+        - name: Infrastructure
+          collectors:
+              - type: classLike
+                value: ^App\\Dispatch\\Infrastructure\\.*
+        - name: Psr
+          collectors:
+              - type: classLike
+                value: ^Psr\\Clock\\.*
+        - name: Vendor
+          collectors:
+              - type: bool
+                must:
+                    - type: classLike
+                      value: ^(Symfony|Doctrine|Twig|Nelmio|OpenApi|Psr)\\.*
+                must_not:
+                    - type: classLike
+                      value: ^Psr\\Clock\\.*
+    ruleset:
+        Domain: ~
+        Application:
+            - Domain
+            - Psr
+        Infrastructure:
+            - Application
+            - Domain
+            - Psr
+            - Vendor

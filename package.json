@@ -1,0 +1,16 @@
+{
+  "name": "freight-dispatch-board-e2e",
+  "private": true,
+  "description": "Browser tests for the dispatch board (Playwright, axe-core)",
+  "license": "MIT",
+  "scripts": {
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0"
+  },
+  "overrides": {
+    "playwright-core": "1.66.0"
+  }
+}
