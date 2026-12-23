@@ -3,12 +3,12 @@
         <h3 id="shipment-{{ shipment.id }}-ref" class="card__ref">{{ shipment.reference }}</h3>
         <span class="card__weight">{{ shipment.weightKg|number_format(0, '.', ',') }} kg</span>
     </header>
-    <p class="card__route">{{ shipment.origin }} <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> {{ shipment.destination }}</p>
+    <p class="card__route">{{ shipment.origin }} <span aria-hidden="true">→</span><span class="visually-hidden"> to </span>&nbsp;{{ shipment.destination|keep_last_words(2) }}</p>
     {% if shipment.driverName or shipment.vehiclePlate %}
-        <p class="card__crew">{{ shipment.driverName }} · <span class="plate">{{ shipment.vehiclePlate }}</span></p>
+        <p class="card__crew">{{ shipment.driverName|keep_last_words(2) }}&nbsp;· <span class="plate">{{ shipment.vehiclePlate|keep_last_words(2) }}</span></p>
     {% endif %}
     {% if shipment.failureReason %}
-        <p class="card__reason"><span class="visually-hidden">Failure reason: </span>{{ shipment.failureReason }}</p>
+        <p class="card__reason"><span class="visually-hidden">Failure reason: </span>{{ shipment.failureReason|keep_last_words }}</p>
     {% endif %}
 
     {% if shipment.canAssign %}

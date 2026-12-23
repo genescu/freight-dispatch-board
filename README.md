@@ -98,14 +98,14 @@ freight-dispatch-board/
 │   └── Infrastructure/
 │       ├── Persistence/Doctrine/  # Repositories + XML mapping of the domain classes
 │       ├── Live/                  # MercureBoardPublisher: domain events → Turbo Streams
-│       ├── Http/Board/            # HTML board controller (forms, stateless CSRF)
+│       ├── Http/Board/            # HTML board controller (forms, stateless CSRF), keep_last_words filter
 │       ├── Http/Api/              # REST controllers, OpenAPI attributes, problem+json listener
 │       └── Console/               # app:seed-demo
 ├── templates/board/               # Board, column, card, fleet, live-update stream
 ├── assets/                        # app.js, live_board.js (keeps open forms during updates), app.css
 ├── migrations/                    # PostgreSQL schema + shipment number sequence
 ├── tests/
-│   ├── Unit/                      # Domain and application, in-memory adapters
+│   ├── Unit/                      # Domain and application, in-memory adapters; the text filter
 │   ├── Integration/               # Doctrine, HTTP API, board forms, Mercure publisher on PostgreSQL
 │   └── e2e/                       # Playwright at 390 / 744 / 1440 px
 ├── docker/                        # Caddyfile (FrankenPHP + Mercure), entrypoint, php.ini
@@ -199,15 +199,16 @@ shipment always has (equivalent mutants).
 
 | Suite | Command | Result |
 |-------|---------|--------|
-| Unit (domain, application) | `composer test:unit` | 77 tests, 250 assertions |
-| Integration (PostgreSQL 17: repositories, REST API, board forms, Mercure publisher) | `composer test:integration` | 26 tests, 262 assertions |
-| Both | `composer test` | 103 tests, 512 assertions; line coverage 97.11 % (505 / 520 lines, pcov) |
-| Browser (Playwright, Chromium) at 390, 744 and 1440 px | `npx playwright test` | 23 passed, 1 skipped (keyboard test on the phone profile) |
+| Unit (domain, application, the text filter) | `composer test:unit` | 90 tests, 264 assertions |
+| Integration (PostgreSQL 17: repositories, REST API, board forms, Mercure publisher) | `composer test:integration` | 27 tests, 268 assertions |
+| Both | `composer test` | 117 tests, 532 assertions; line coverage 97.14 % (511 / 526 lines, pcov) |
+| Browser (Playwright, Chromium) at 390, 744 and 1440 px | `npx playwright test` | 26 passed, 1 skipped (keyboard test on the phone profile) |
 
 The browser tests check: all six columns and the fleet render with no horizontal scroll and no request to another host;
 no axe-core WCAG 2.2 A/AA violation; skip link and focus ring; a full life cycle through the UI; a refused rule shown
 as an error; a change made in another browser appearing live; an open form, its values and focus surviving a live
-update; the OpenAPI page served by the app itself.
+update; the OpenAPI page served by the app itself; no word alone on the last line of a text block, measured line by
+line in the browser.
 
 The integration tests need a PostgreSQL database: set `DATABASE_URL` (the test run adds `_test` to the database name).
 Not covered by automated tests: the FrankenPHP image itself is exercised only by the CI job that runs

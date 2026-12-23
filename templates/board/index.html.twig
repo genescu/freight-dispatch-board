@@ -5,7 +5,7 @@
         <div class="site-header__inner">
             <div>
                 <h1 class="site-title">Freight dispatch</h1>
-                <p class="site-subtitle">Shipments from order to delivery — every change appears in every open browser.</p>
+                <p class="site-subtitle">Shipments from order to delivery — every change appears in every open&nbsp;browser.</p>
             </div>
             <nav aria-label="Developer links" class="site-links">
                 <a href="{{ path('app.swagger_ui') }}">REST API docs</a>
@@ -19,10 +19,10 @@
 
     <main class="layout">
         {% for message in app.flashes('error') %}
-            <p class="notice notice--error" role="alert">{{ message }}</p>
+            <p class="notice notice--error" role="alert">{{ message|keep_last_words }}</p>
         {% endfor %}
         {% for message in app.flashes('success') %}
-            <p class="notice notice--success" role="status">{{ message }}</p>
+            <p class="notice notice--success" role="status">{{ message|keep_last_words }}</p>
         {% endfor %}
 
         <section class="panel new-shipment" aria-labelledby="new-shipment-title">
@@ -57,6 +57,6 @@
     </main>
 
     <footer class="site-footer">
-        <p>Demo data only: invented names, fictional plates. <a href="{{ path('app.swagger_ui') }}">OpenAPI</a> · <a href="{{ path('app.swagger') }}">openapi.json</a></p>
+        <p>Demo data only: invented names, fictional plates. <a href="{{ path('app.swagger_ui') }}">OpenAPI</a>&nbsp;·&nbsp;<a href="{{ path('app.swagger') }}">openapi.json</a></p>
     </footer>
 {% endblock %}

@@ -6,7 +6,7 @@
             {% set percent = vehicle.capacityKg > 0 ? (vehicle.loadKg * 100 / vehicle.capacityKg)|round : 0 %}
             <li class="fleet__vehicle">
                 <span class="plate">{{ vehicle.plate }}</span>
-                <span class="fleet__load">{{ vehicle.loadKg|number_format(0, '.', ',') }} / {{ vehicle.capacityKg|number_format(0, '.', ',') }} kg</span>
+                <span class="fleet__load">{{ vehicle.loadKg|number_format(0, '.', ',') }} / {{ vehicle.capacityKg|number_format(0, '.', ',') }}&nbsp;kg</span>
                 <span class="load-bar" role="img" aria-label="{{ percent }} percent loaded"><span class="load-bar__fill" style="--load: {{ percent }}%"></span></span>
             </li>
         {% endfor %}
@@ -15,7 +15,7 @@
     <ul class="fleet__list">
         {% for driver in fleet.drivers %}
             <li class="fleet__driver">
-                <span>{{ driver.name }}</span>
+                <span>{{ driver.name|keep_last_words(2) }}</span>
                 {% if driver.onVehicle %}
                     <span class="tag tag--busy">on <span class="plate">{{ driver.onVehicle }}</span></span>
                 {% else %}
