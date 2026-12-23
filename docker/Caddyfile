@@ -1,0 +1,24 @@
+{
+	admin off
+	auto_https off
+	frankenphp
+}
+
+:80 {
+	root * /app/public
+	encode zstd br gzip
+
+	route {
+		# Mercure hub for the live board; the app publishes with a demo JWT key (see .env), browsers subscribe anonymously.
+		mercure {
+			issuer {$MERCURE_JWT_ISSUER} {
+				publisher {
+					jwt {env.MERCURE_JWT_SECRET} HS256
+				}
+			}
+			anonymous
+		}
+
+		php_server
+	}
+}
