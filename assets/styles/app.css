@@ -32,6 +32,8 @@
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 h1, h2, h3, p { margin: 0; }
+/* Running text never ends on a single word alone on its last line. */
+p, li, dd, td, figcaption, blockquote { text-wrap: pretty; }
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .site-header :focus-visible { outline-color: var(--focus-on-dark); }
