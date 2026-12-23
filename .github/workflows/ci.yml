@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    name: Static analysis, tests, mutation score
+    runs-on: ubuntu-24.04
+    services:
+      database:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: freight_dispatch
+          POSTGRES_USER: demo_user
+          POSTGRES_PASSWORD: demo_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U demo_user"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://demo_user:demo_password@127.0.0.1:5432/freight_dispatch?serverVersion=17&charset=utf8
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: intl, pdo_pgsql
+          coverage: pcov
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      - name: Composer validate and audit
+        run: |
+          composer validate --strict
+          composer audit
+
+      - name: Coding standard (ECS)
+        run: composer ecs
+
+      - name: Rector (no pending changes)
+        run: composer rector
+
+      - name: PHPStan (level max)
+        run: composer phpstan
+
+      - name: Architecture rules (Deptrac)
+        run: composer deptrac
+
+      - name: Doctrine mapping matches the migrations
+        run: |
+          php bin/console doctrine:database:create --if-not-exists --env=test
+          php bin/console doctrine:migrations:migrate --no-interaction --env=test
+          php bin/console doctrine:schema:validate --env=test
+
+      - name: PHPUnit (unit + integration on PostgreSQL 17)
+        run: composer test
+
+      - name: Mutation testing (Infection)
+        run: composer infection
+
+  browser:
+    name: docker compose up + Playwright (390 / 744 / 1440 px)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Start the stack exactly as the README says
+        run: docker compose up --build --detach --wait
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install Playwright with Chromium
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npx playwright test
+        env:
+          BASE_URL: http://localhost:8080
+
+      - name: Container logs
+        if: failure()
+        run: docker compose logs
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
