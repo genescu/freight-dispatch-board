@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <header class="site-header">
+        <div class="site-header__inner">
+            <div>
+                <h1 class="site-title">Freight dispatch</h1>
+                <p class="site-subtitle">Shipments from order to delivery — every change appears in every open browser.</p>
+            </div>
+            <nav aria-label="Developer links" class="site-links">
+                <a href="{{ path('app.swagger_ui') }}">REST API docs</a>
+                <span class="live-badge" title="Updates arrive over Mercure"><span class="live-dot" aria-hidden="true"></span>Live</span>
+            </nav>
+        </div>
+    </header>
+
+    {{ turbo_stream_from(topic) }}
+    <div id="announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+    <main class="layout">
+        {% for message in app.flashes('error') %}
+            <p class="notice notice--error" role="alert">{{ message }}</p>
+        {% endfor %}
+        {% for message in app.flashes('success') %}
+            <p class="notice notice--success" role="status">{{ message }}</p>
+        {% endfor %}
+
+        <section class="panel new-shipment" aria-labelledby="new-shipment-title">
+            <h2 id="new-shipment-title" class="panel__title">New shipment</h2>
+            <form method="post" action="{{ path('board_create') }}" class="new-shipment__form">
+                <input type="hidden" name="_token" value="{{ csrf_token('board') }}">
+                <div class="field">
+                    <label for="origin">From</label>
+                    <input id="origin" name="origin" required minlength="2" maxlength="60" autocomplete="off" placeholder="Rotterdam">
+                </div>
+                <div class="field">
+                    <label for="destination">To</label>
+                    <input id="destination" name="destination" required minlength="2" maxlength="60" autocomplete="off" placeholder="Milan">
+                </div>
+                <div class="field field--narrow">
+                    <label for="weight">Weight (kg)</label>
+                    <input id="weight" name="weightKg" type="number" required min="1" max="40000" step="1" inputmode="numeric" placeholder="1200">
+                </div>
+                <button type="submit" class="button button--primary">Create shipment</button>
+            </form>
+        </section>
+
+        <div class="workspace">
+            <section id="board" class="board" aria-label="Dispatch board" tabindex="-1">
+                {% for column in board.columns %}
+                    {{ include('board/_column.html.twig', {column: column, fleet: board}) }}
+                {% endfor %}
+            </section>
+
+            {{ include('board/_fleet.html.twig', {fleet: board}) }}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <p>Demo data only: invented names, fictional plates. <a href="{{ path('app.swagger_ui') }}">OpenAPI</a> · <a href="{{ path('app.swagger') }}">openapi.json</a></p>
+    </footer>
+{% endblock %}

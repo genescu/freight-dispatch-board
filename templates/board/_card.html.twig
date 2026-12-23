@@ -1,0 +1,57 @@
+<article id="shipment-{{ shipment.id }}" class="card" aria-labelledby="shipment-{{ shipment.id }}-ref">
+    <header class="card__header">
+        <h3 id="shipment-{{ shipment.id }}-ref" class="card__ref">{{ shipment.reference }}</h3>
+        <span class="card__weight">{{ shipment.weightKg|number_format(0, '.', ',') }} kg</span>
+    </header>
+    <p class="card__route">{{ shipment.origin }} <span aria-hidden="true">→</span><span class="visually-hidden"> to </span> {{ shipment.destination }}</p>
+    {% if shipment.driverName or shipment.vehiclePlate %}
+        <p class="card__crew">{{ shipment.driverName }} · <span class="plate">{{ shipment.vehiclePlate }}</span></p>
+    {% endif %}
+    {% if shipment.failureReason %}
+        <p class="card__reason"><span class="visually-hidden">Failure reason: </span>{{ shipment.failureReason }}</p>
+    {% endif %}
+
+    {% if shipment.canAssign %}
+        <details class="card__more" id="assign-{{ shipment.id }}">
+        <summary id="assign-{{ shipment.id }}-toggle" class="button button--primary">Assign <span class="visually-hidden">{{ shipment.reference }}</span></summary>
+        <form method="post" action="{{ path('board_assign', {id: shipment.id}) }}" class="card__assign">
+            <input type="hidden" name="_token" value="{{ csrf_token('board') }}">
+            <label for="driver-{{ shipment.id }}">Driver</label>
+            <select id="driver-{{ shipment.id }}" name="driverId" required>
+                {% for driver in fleet.drivers %}
+                    <option value="{{ driver.id }}">{{ driver.name }}{{ driver.onVehicle ? ' (on ' ~ driver.onVehicle ~ ')' : '' }}</option>
+                {% endfor %}
+            </select>
+            <label for="vehicle-{{ shipment.id }}">Vehicle</label>
+            <select id="vehicle-{{ shipment.id }}" name="vehicleId" required>
+                {% for vehicle in fleet.vehicles %}
+                    <option value="{{ vehicle.id }}">{{ vehicle.plate }} · {{ vehicle.freeKg|number_format(0, '.', ',') }} kg free</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="button button--primary">Confirm assignment <span class="visually-hidden">of {{ shipment.reference }}</span></button>
+        </form>
+        </details>
+    {% endif %}
+
+    {% if shipment.nextSteps is not empty or shipment.canFail %}
+        <div class="card__actions">
+            {% for step in shipment.nextSteps %}
+                <form method="post" action="{{ path('board_step', {id: shipment.id, step: step.value}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('board') }}">
+                    <button type="submit" class="button button--primary">{{ step.label }} <span class="visually-hidden">{{ shipment.reference }}</span></button>
+                </form>
+            {% endfor %}
+            {% if shipment.canFail %}
+                <details class="card__more card__fail" id="fail-{{ shipment.id }}">
+                    <summary id="fail-{{ shipment.id }}-toggle" class="button button--quiet">Report failure <span class="visually-hidden">for {{ shipment.reference }}</span></summary>
+                    <form method="post" action="{{ path('board_fail', {id: shipment.id}) }}">
+                        <input type="hidden" name="_token" value="{{ csrf_token('board') }}">
+                        <label for="reason-{{ shipment.id }}">Reason</label>
+                        <input id="reason-{{ shipment.id }}" name="reason" required maxlength="200" autocomplete="off">
+                        <button type="submit" class="button button--danger">Mark as failed</button>
+                    </form>
+                </details>
+            {% endif %}
+        </div>
+    {% endif %}
+</article>

@@ -1,0 +1,27 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Freight dispatch API
+            description: Shipments through their life cycle (created → assigned → picked up → in transit → delivered / failed), drivers and vehicles. Errors are application/problem+json.
+            version: 1.0.0
+        components:
+            schemas:
+                Problem:
+                    type: object
+                    description: RFC 9457 problem details
+                    required: [type, title, status, detail]
+                    properties:
+                        type: { type: string, example: about:blank }
+                        title: { type: string, example: Conflict }
+                        status: { type: integer, example: 409 }
+                        detail: { type: string, example: 'Vehicle FD 101 carries 2000 kg of 3500 kg; 1501 kg more does not fit.' }
+                        violations:
+                            type: array
+                            items:
+                                type: object
+                                properties:
+                                    field: { type: string }
+                                    message: { type: string }
+    areas:
+        path_patterns:
+            - ^/api(?!/doc)

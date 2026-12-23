@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<doctrine-mapping xmlns="http://doctrine-project.org/schemas/orm/doctrine-mapping"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://doctrine-project.org/schemas/orm/doctrine-mapping https://www.doctrine-project.org/schemas/orm/doctrine-mapping.xsd">
+    <entity name="App\Dispatch\Domain\Shipment\Shipment" table="shipment">
+        <indexes>
+            <index name="shipment_status_idx" columns="status"/>
+            <index name="shipment_vehicle_idx" columns="vehicle_id"/>
+            <index name="shipment_driver_idx" columns="driver_id"/>
+        </indexes>
+        <unique-constraints>
+            <unique-constraint name="shipment_reference_uniq" columns="reference"/>
+        </unique-constraints>
+        <id name="id" type="guid"/>
+        <field name="reference" type="string" length="16"/>
+        <field name="origin" type="string" length="60"/>
+        <field name="destination" type="string" length="60"/>
+        <field name="weightKg" type="integer"/>
+        <field name="status" type="string" length="16" enum-type="App\Dispatch\Domain\Shipment\ShipmentStatus"/>
+        <field name="driverId" type="guid" nullable="true"/>
+        <field name="vehicleId" type="guid" nullable="true"/>
+        <field name="failureReason" type="string" length="200" nullable="true"/>
+        <field name="createdAt" type="datetimetz_immutable"/>
+        <field name="updatedAt" type="datetimetz_immutable"/>
+        <field name="version" type="integer" version="true"/>
+    </entity>
+</doctrine-mapping>

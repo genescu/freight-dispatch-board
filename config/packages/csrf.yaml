@@ -1,0 +1,6 @@
+# Stateless CSRF protection (same-origin check): the board's forms are also broadcast to other browsers over
+# Mercure, so their tokens cannot be tied to one session.
+framework:
+    form: false
+    csrf_protection:
+        stateless_token_ids: ['board']

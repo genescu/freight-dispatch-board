@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="description" content="Freight dispatch board: shipments from order to delivery, live in every open browser.">
+        <meta name="turbo-refresh-method" content="morph">
+        <meta name="turbo-refresh-scroll" content="preserve">
+        <title>{% block title %}Freight dispatch board{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231d3557%22/><path d=%22M6 20h13V10H6zm13-6h4l3 3v3h-7z%22 fill=%22%23f1faee%22/><circle cx=%2210%22 cy=%2222%22 r=%222.5%22 fill=%22%23e9c46a%22/><circle cx=%2222%22 cy=%2222%22 r=%222.5%22 fill=%22%23e9c46a%22/></svg>">
+        {% block javascripts %}
+            {{ importmap('app') }}
+        {% endblock %}
+    </head>
+    <body>
+        <a class="skip-link" href="#board">Skip to the board</a>
+        {% block body %}{% endblock %}
+    </body>
+</html>

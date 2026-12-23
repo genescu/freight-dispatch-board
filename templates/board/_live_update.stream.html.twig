@@ -1,0 +1,11 @@
+{% for column in columns %}
+    <turbo-stream action="replace" target="column-{{ column.status }}">
+        <template>{{ include('board/_column.html.twig', {column: column, fleet: fleet}) }}</template>
+    </turbo-stream>
+{% endfor %}
+<turbo-stream action="replace" target="fleet">
+    <template>{{ include('board/_fleet.html.twig', {fleet: fleet}) }}</template>
+</turbo-stream>
+<turbo-stream action="update" target="announcer">
+    <template>{{ announcement }}</template>
+</turbo-stream>

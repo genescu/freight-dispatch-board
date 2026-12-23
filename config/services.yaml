@@ -1,0 +1,25 @@
+# Service wiring. Ports (interfaces in Application\Port) are bound to their adapters by autowiring aliases.
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Kernel.php'
+            - '../src/Dispatch/Domain/'
+            - '../src/Dispatch/Application/Command/{AdvanceShipment,AssignShipment,CreateShipment,FailShipment,Step}.php'
+            - '../src/Dispatch/Application/Query/*View.php'
+            - '../src/Dispatch/Application/Query/BoardColumn.php'
+            - '../src/Dispatch/Application/Port/ConcurrentChange.php'
+            - '../src/Dispatch/Infrastructure/Http/Api/Request/'
+
+when@test:
+    services:
+        # Tests record the published events instead of calling a Mercure hub.
+        App\Tests\Support\RecordingEventPublisher:
+            public: true
+        App\Dispatch\Application\Port\EventPublisher: '@App\Tests\Support\RecordingEventPublisher'

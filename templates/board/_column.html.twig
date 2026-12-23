@@ -1,0 +1,15 @@
+<section id="column-{{ column.status }}" class="column column--{{ column.status }}" aria-labelledby="column-{{ column.status }}-title">
+    <h2 id="column-{{ column.status }}-title" class="column__title">
+        <span>{{ column.label }}</span>
+        <span class="column__count" aria-label="{{ column.count }} shipments">{{ column.count }}</span>
+    </h2>
+    {% if column.shipments is empty %}
+        <p class="column__empty">No shipments</p>
+    {% else %}
+        <ol class="column__list">
+            {% for shipment in column.shipments %}
+                <li>{{ include('board/_card.html.twig', {shipment: shipment, fleet: fleet}) }}</li>
+            {% endfor %}
+        </ol>
+    {% endif %}
+</section>
